@@ -713,20 +713,33 @@ ipcRenderer.on('clear-sensitive-data', async () => {
 });
 
 // Handle shortcuts based on current view
+const uiBridge = {
+    getCurrentView: () => 'main',
+    getLayoutMode: () => 'normal',
+    setStatus: () => {},
+    addNewResponse: () => {},
+    updateCurrentResponse: () => {},
+    handleStart: null,
+    getElement: () => null,
+};
+
+function attachUIBridge(hooks = {}) {
+    Object.assign(uiBridge, hooks);
+}
+
 function handleShortcut(shortcutKey) {
-    const currentView = cheatingDaddy.getCurrentView();
+    const currentView = uiBridge.getCurrentView?.() || 'main';
 
     if (shortcutKey === 'ctrl+enter' || shortcutKey === 'cmd+enter') {
         if (currentView === 'main') {
-            cheatingDaddy.element().handleStart();
+            if (typeof uiBridge.handleStart === 'function') {
+                uiBridge.handleStart();
+            }
         } else {
             captureManualScreenshot();
         }
     }
 }
-
-// Create reference to the main app element
-const cheatingDaddyApp = document.querySelector('cheating-daddy-app');
 
 // ============ THEME SYSTEM ============
 const theme = {
@@ -922,17 +935,17 @@ const cheatingDaddy = {
     getVersion: async () => ipcRenderer.invoke('get-app-version'),
 
     // Element access
-    element: () => cheatingDaddyApp,
-    e: () => cheatingDaddyApp,
+    element: () => uiBridge.getElement?.() || null,
+    e: () => uiBridge.getElement?.() || null,
 
     // App state functions - access properties directly from the app element
-    getCurrentView: () => cheatingDaddyApp.currentView,
-    getLayoutMode: () => cheatingDaddyApp.layoutMode,
+    getCurrentView: () => uiBridge.getCurrentView?.() || 'main',
+    getLayoutMode: () => uiBridge.getLayoutMode?.() || 'normal',
 
     // Status and response functions
-    setStatus: text => cheatingDaddyApp.setStatus(text),
-    addNewResponse: response => cheatingDaddyApp.addNewResponse(response),
-    updateCurrentResponse: response => cheatingDaddyApp.updateCurrentResponse(response),
+    setStatus: text => uiBridge.setStatus?.(text),
+    addNewResponse: response => uiBridge.addNewResponse?.(response),
+    updateCurrentResponse: response => uiBridge.updateCurrentResponse?.(response),
 
     // Core functionality
     initializeGemini,
@@ -940,6 +953,7 @@ const cheatingDaddy = {
     stopCapture,
     sendTextMessage,
     handleShortcut,
+    attachUI: attachUIBridge,
 
     // Storage API
     storage,
@@ -957,6 +971,7 @@ const cheatingDaddy = {
 
 // Make it globally available
 window.cheatingDaddy = cheatingDaddy;
+window.cheatingDaddyAttachUI = attachUIBridge;
 
 // Load theme after DOM is ready
 if (document.readyState === 'loading') {

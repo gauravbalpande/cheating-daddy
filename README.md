@@ -25,11 +25,19 @@ A real-time AI assistant that provides contextual help during video calls, inter
 - **Click-through Mode**: Make window transparent to clicks when needed
 - **Cross-platform**: Works on macOS, Windows, and Linux (kinda, dont use, just for testing rn)
 
-## Setup
+## Setup (React renderer)
+
+The renderer has been rebuilt with React and Vite. Electron still drives the main process; only the frontend changed.
 
 1. **Get a Gemini API Key**: Visit [Google AI Studio](https://aistudio.google.com/apikey)
 2. **Install Dependencies**: `npm install`
-3. **Run the App**: `npm start`
+3. **Build renderer + start Electron**: `npm start`  
+   (`npm start` runs `vite build` first, then `electron-forge start`.)
+
+Other scripts:
+- `npm run build:renderer` — build the React renderer to `src/renderer-dist`
+- `npm run dev:renderer` — Vite dev server for UI iteration (Electron still loads the built HTML)
+- `npm run make` — builds renderer then packages the app
 
 ## Usage
 
